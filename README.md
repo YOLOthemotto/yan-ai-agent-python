@@ -17,6 +17,14 @@
 | `.env` | 本机配置与密钥，不提交 |
 | `.env.example` | 可提交的环境变量模板 |
 | `alembic.ini` / `migrations/` | Alembic 数据库迁移配置与版本脚本 |
+| `docker-compose.yml` | 本地学习基础设施，当前提供 Qdrant |
+| `md/` | 学习规划和环境使用文档 |
+
+前端是独立的 React + TypeScript + Vite 工程，位于：
+
+```text
+/Users/yancenxin/WebstormProjects/yan-ai-agent-frontend
+```
 
 应用包的职责划分：
 
@@ -64,6 +72,24 @@ uv run yan-ai-agent-python
 - OpenAPI 文档：`http://127.0.0.1:8124/docs`
 - 数据库健康检查：`http://127.0.0.1:8124/api/health/database`
 
+启动前端：
+
+```bash
+cd /Users/yancenxin/WebstormProjects/yan-ai-agent-frontend
+npm run dev
+```
+
+启动本地 Qdrant：
+
+```bash
+cd /Users/yancenxin/PycharmProjects/yan-ai-agent-python
+docker compose up -d qdrant
+curl --fail http://127.0.0.1:6333/readyz
+```
+
+Qdrant REST API 使用端口 `6333`，gRPC 使用端口 `6334`，Web Dashboard 地址为
+`http://127.0.0.1:6333/dashboard`。完整说明见 `md/Qdrant Docker 使用指南.md`。
+
 API 文档基于 Scalar。FastAPI 仍负责生成 OpenAPI JSON，Scalar 只负责把它渲染成可交互文档；原默认的 Swagger UI 和 ReDoc 已关闭。
 
 ## 常用命令
@@ -74,6 +100,9 @@ uv run pytest
 
 # 检查代码风格与 import 顺序
 uv run ruff check .
+
+# 检查 Python 3.13 依赖锁定状态
+uv lock --check
 
 # 自动格式化
 uv run ruff format .
@@ -91,6 +120,12 @@ uv run alembic current
 uv run alembic revision --autogenerate -m "describe changes"
 uv run alembic upgrade head
 ```
+
+## Qdrant 本地数据
+
+Qdrant 当前仅用于学习和后续 RAG 阶段准备，尚未接入 Python 应用。Compose 使用
+named volume `qdrant-data` 持久化向量和集合配置，因此执行 `docker compose down`
+不会删除数据；只有明确执行 `docker compose down -v` 才会删除该 volume。
 
 ## 数据库配置
 
