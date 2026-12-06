@@ -1,0 +1,47 @@
+[project]
+name = "yan-ai-agent-python"
+version = "0.1.0"
+description = "使用 LangChain 和 LangGraph 逐步复刻 yan-ai-agent 的学习项目"
+readme = "README.md"
+authors = [
+    { name = "Yan" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.165.2",
+    "langchain>=1.5.2",
+    "langchain-openai>=1.8.7",
+    "langgraph>=1.2.25",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "python-dotenv>=1.2.4",
+    "scalar-fastapi>=1.13.2",
+    "sqlalchemy[asyncio]>=2.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+yan-ai-agent-python = "yan_ai_agent_python.main:run"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I"]
