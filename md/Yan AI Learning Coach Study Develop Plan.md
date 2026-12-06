@@ -146,7 +146,7 @@
 ```text
 React 输入问题
    ↓
-POST /api/v1/chat/completions
+POST /api/v1/responses
    ↓
 FastAPI 校验请求
    ↓
@@ -338,22 +338,22 @@ QDRANT_COLLECTION=learning_documents
 
 ### 后端任务
 
-- [ ] 增加 LLM 配置读取：Provider、Base URL、API Key、模型名、超时时间。
-- [ ] 封装最小 `LLMClient`，不要在 API 路由中直接写供应商 SDK 调用。
-- [ ] 设计统一的消息结构：`system`、`user`、`assistant`。
-- [ ] 实现 `ChatService`，负责组装 Prompt 和调用模型。
-- [ ] 增加 `POST /api/v1/chat/completions`。
-- [ ] 增加参数校验、超时处理、模型服务异常处理。
-- [ ] 响应中返回 `request_id`，方便定位日志。
+- [x] 增加 LLM 配置读取：Provider、Base URL、API Key、模型名、超时时间。
+- [x] 封装最小 `LLMClient`，不要在 API 路由中直接写供应商 SDK 调用。
+- [x] 设计统一的消息结构：`system`、`user`、`assistant`。
+- [x] 实现 `ChatService`，负责组装 Prompt 和调用模型。
+- [x] 增加 `POST /api/v1/responses`。
+- [x] 增加参数校验、超时处理、模型服务异常处理。
+- [x] 响应中返回 `request_id`，方便定位日志。
 
 ### 前端任务
 
-- [ ] 创建简洁的聊天页面。
-- [ ] 展示用户消息和 AI 消息。
-- [ ] 实现输入框、发送按钮、Enter 发送、Shift + Enter 换行。
-- [ ] 发送时显示 loading，禁止重复提交。
-- [ ] 处理空消息、网络异常和模型错误。
-- [ ] 页面先采用单会话临时状态，不急于持久化。
+- [x] 创建简洁的聊天页面。
+- [x] 展示用户消息和 AI 消息。
+- [x] 实现输入框、发送按钮、Enter 发送、Shift + Enter 换行。
+- [x] 发送时显示 loading，禁止重复提交。
+- [x] 处理空消息、网络异常和模型错误。
+- [x] 页面先采用单会话临时状态，不急于持久化。
 
 ### API 初始约定
 
@@ -383,11 +383,11 @@ QDRANT_COLLECTION=learning_documents
 
 ### 验收标准
 
-- [ ] 在浏览器输入问题，能够收到真实模型回复。
-- [ ] API Key 只存在后端。
-- [ ] 更换模型名或 Base URL 不需要修改业务代码。
-- [ ] 模型超时、无效密钥、网络异常时有可读错误提示。
-- [ ] 前端不会因请求失败而卡在 loading 状态。
+- [ ] 在浏览器输入问题，能够收到真实模型回复（需要配置有效模型凭据后手工验收）。
+- [x] API Key 只存在后端。
+- [x] 更换模型名或 Base URL 不需要修改业务代码。
+- [x] 模型超时、无效密钥、网络异常时有可读错误提示。
+- [x] 前端不会因请求失败而卡在 loading 状态。
 
 ### 学习重点
 
@@ -414,7 +414,7 @@ QDRANT_COLLECTION=learning_documents
 ### 后端任务
 
 - [ ] 了解 HTTP Streaming 与 SSE 的区别和适用方式。
-- [ ] 实现 `POST /api/v1/chat/completions/stream`，采用 SSE 返回事件。
+- [ ] 实现 `POST /api/v1/responses/stream`，采用 SSE 返回事件。
 - [ ] 将模型流式输出转换成统一的应用事件，不把供应商 SDK 的原始事件直接暴露给前端。
 - [ ] 定义 `start`、`delta`、`completed`、`error` 等事件。
 - [ ] 处理客户端断开连接，尽可能取消上游模型请求。
@@ -1199,8 +1199,8 @@ ChatLayout
 | 方法 | 路径 | 用途 | 阶段 |
 |---|---|---|---|
 | GET | `/health` | 健康检查 | 0 |
-| POST | `/api/v1/chat/completions` | 普通对话 | 1 |
-| POST | `/api/v1/chat/completions/stream` | 流式对话 | 2 |
+| POST | `/api/v1/responses` | 普通对话 | 1 |
+| POST | `/api/v1/responses/stream` | 流式对话 | 2 |
 | POST | `/api/v1/conversations` | 创建会话 | 3 |
 | GET | `/api/v1/conversations` | 会话列表 | 3 |
 | GET | `/api/v1/conversations/{id}` | 会话详情和消息 | 3 |

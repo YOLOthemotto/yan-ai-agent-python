@@ -38,6 +38,8 @@
 - `tools/`：让 Agent 调用的受控能力
 - `memory/`：会话状态、Checkpointer 和长期记忆
 - `prompts/`：可复用 Prompt 模板
+- `llm/`：OpenAI-compatible Responses API 客户端封装
+- `services/`：不依赖 HTTP 的应用服务
 
 这个结构有两个重要原则：
 
@@ -71,6 +73,27 @@ uv run yan-ai-agent-python
 - 健康检查：`http://127.0.0.1:8124/api/health`
 - OpenAPI 文档：`http://127.0.0.1:8124/docs`
 - 数据库健康检查：`http://127.0.0.1:8124/api/health/database`
+- Responses API：`http://127.0.0.1:8124/api/v1/responses`
+
+阶段一前后端链路、状态管理、错误恢复、Vite 代理和测试方法见
+[`md/阶段一前端学习说明.md`](md/阶段一前端学习说明.md)。
+
+调用非流式 Responses API：
+
+```bash
+curl --fail \
+  -X POST http://127.0.0.1:8124/api/v1/responses \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "messages": [
+      {"role": "user", "content": "请用一句话解释 RAG"}
+    ]
+  }'
+```
+
+该接口调用 OpenAI-compatible 服务的 Responses API，不使用
+Chat Completions API。调用前需要在 `.env` 中配置 `OPENAI_API_KEY`、
+`OPENAI_MODEL` 和可选的 `OPENAI_BASE_URL`。
 
 启动前端：
 
