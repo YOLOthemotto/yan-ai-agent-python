@@ -383,7 +383,7 @@ QDRANT_COLLECTION=learning_documents
 
 ### 验收标准
 
-- [ ] 在浏览器输入问题，能够收到真实模型回复（需要配置有效模型凭据后手工验收）。
+- [x] 在浏览器输入问题，能够收到真实模型回复（已完成手工验证）。
 - [x] API Key 只存在后端。
 - [x] 更换模型名或 Base URL 不需要修改业务代码。
 - [x] 模型超时、无效密钥、网络异常时有可读错误提示。
@@ -392,6 +392,23 @@ QDRANT_COLLECTION=learning_documents
 ### 学习重点
 
 理解 HTTP 请求链路、模型消息格式、Prompt、Token、模型参数、异常处理和配置管理。
+
+### 阶段 1 之后的 LangChain 迁移边界
+
+阶段 1 使用模型官方 SDK 是刻意选择，目的是先理解 Responses API、消息、超时、
+鉴权失败和原始响应。后续不需要为了“使用 LangChain”而重写 FastAPI Route 或前端。
+
+建议按以下顺序逐步演进：
+
+1. 阶段 2–3 继续复用当前 SDK、`LLMClient` 和应用响应契约，先完成流式输出与会话持久化。
+2. 阶段 4 引入 LangChain 的模型与 Prompt 抽象时，优先只替换 `LLMClient` 内部实现；
+   `ChatService`、Pydantic Schema 和 `/api/v1/responses` 对外契约保持不变。
+3. 阶段 5–7 再使用 LangChain 提供的 Retriever、向量存储、结构化输出和 Tools 集成。
+4. 阶段 8 需要显式状态、分支或可恢复工作流时引入 LangGraph。
+
+LangChain 不会消灭底层模型 SDK。`ChatOpenAI` 这类 LangChain 集成仍会通过相应供应商
+SDK 访问模型。这里引入 LangChain 的价值是减少 Prompt、Retriever、Tools 和结构化输出等
+组件之间的胶水代码，而不是简单地把一次模型调用换成另一个 API。
 
 ### Vibe Coding 任务提示词
 
